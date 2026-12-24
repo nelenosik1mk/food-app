@@ -14,6 +14,15 @@
 <label><b>Добавить по фото</b><input type="file" name="photos" multiple accept="image/jpeg,image/png,image/webp"></label>
 <p class="hint">Один продукт на фото, до 8 фото. Узнаёт: {{ can_see|join(', ') }}. Остальное отметьте в списке.</p>
 <button class="second">Узнать продукты</button></form>
+{% if online %}<script src="{{ url_for('static', filename='shrink.js') }}"></script>
+<script>
+const shots = document.querySelector(".shots");
+shots.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  await shrinkPhotos(shots.elements.photos);
+  shots.submit();
+});
+</script>{% endif %}
 <details {% if not have %}open{% endif %}><summary>{% if have %}Изменить продукты ({{ have|length }}){% else %}Отметьте продукты{% endif %}</summary>
 <form method="get">{% for group, names in groups.items() %}<p class="label"><b>{{ group }}</b></p>
 <div class="chips">{% for name in names %}<label class="chip"><input type="checkbox" name="have" value="{{ name }}" {% if name in have %}checked{% endif %}><span>{{ name }}</span></label>{% endfor %}</div>{% endfor %}

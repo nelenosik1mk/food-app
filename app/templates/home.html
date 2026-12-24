@@ -17,14 +17,16 @@
 <h2>Или выберите из списка</h2>
 {% for kitchen, dishes in groups.items() %}<p class="label"><b>{{ kitchen }}</b></p>
 <ul class="dishes">{% for label, dish in dishes.items() %}<li><a href="{{ url_for('dish', label=label) }}">{{ dish.name }}</a></li>{% endfor %}</ul>{% endfor %}
+{% if online %}<script src="{{ url_for('static', filename='shrink.js') }}"></script>{% endif %}
 <script>
 // После выбора фото форма отправляется сама. Без JavaScript работает кнопка.
 const send = document.getElementById("send");
 send.hidden = true;
 const input = document.getElementById("photo"), plate = document.querySelector(".plate");
-function sendPhoto() {
+async function sendPhoto() {
   if (input.files.length === 0) return;
   document.querySelector(".plate b").textContent = "Смотрю на фото…";
+  if (window.shrinkPhotos) await shrinkPhotos(input);
   document.getElementById("photo-form").submit();
 }
 input.addEventListener("change", sendPhoto);

@@ -8,13 +8,16 @@ import datetime
 import functools
 import io
 import json
+import os
 import secrets
 import sys
+import time
 
 from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
 from PIL import Image
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from app import browser_store
 from core import database, profile as anketa
 from core.nutrition import NUTRIENTS, SIZES, VITAMINS, add_up, check_grams, count_portion, load_nutrition
 from core.recipes import (BASIC, check_recipe, choose_recipes, count_recipe, load_products,
@@ -31,6 +34,11 @@ DAYS = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"]
 
 app = Flask(__name__)
 app.config.update(MAX_CONTENT_LENGTH=60 * 1024 * 1024, SESSION_COOKIE_SAMESITE="Lax")
+ONLINE = "VERCEL" in os.environ  # эту переменную ставит сам хостинг
+if ONLINE:
+    app.config["SESSION_COOKIE_SECURE"] = True  # cookie только по https
+    os.environ["TZ"] = "<+05>-5"  # сервер живёт по Гринвичу, а «сегодня» нужно казахстанское
+    time.tzset()
 Image.MAX_IMAGE_PIXELS = 60_000_000  # защита от картинок-«бомб»
 
 NUTRITION = load_nutrition()
@@ -46,6 +54,8 @@ RECIPE_KEYS = {"recipe:" + item["id"]: item for item in RECIPES}  # так ре�
 
 def secret_key():
     """Ключ для подписи cookie: создаётся один раз и не попадает в Git."""
+    if ONLINE:
+        return os.environ["SECRET_KEY"]  # без ключа сайт не запустится, и это правильно
     path = ROOT / "data" / "secret_key"
     if not path.exists():
         path.write_text(secrets.token_hex(32))
@@ -63,7 +73,11 @@ def prepare():
     """Перед каждой страницей: открыть базу, узнать человека, проверить форму."""
     if request.endpoint == "static":
         return
-    g.base = database.connect(app.config.get("DATABASE"))
+    if ONLINE:
+        g.base = browser_store.open_base(request.cookies.get(browser_store.NAME), app.secret_key)
+        g.stored = browser_store.pack(g.base, app.secret_key)
+    else:
+        g.base = database.connect(app.config.get("DATABASE"))
     g.user = database.find_user(g.base, "id", session.get("user_id"))
     # Секретный код в форме доказывает, что её отправил наш сайт, а не чужой
     if "code" not in session:
@@ -71,6 +85,19 @@ def prepare():
     if request.method == "POST" and not secrets.compare_digest(
             request.form.get("code", ""), session["code"]):
         abort(400)
+
+
+@app.after_request
+def save_to_browser(response):
+    """В интернете кладём изменённые анкету и дневник обратно в браузер человека."""
+    if "stored" in g:
+        text = browser_store.pack(g.base, app.secret_key)
+        if text and text != g.stored:
+            response.set_cookie(browser_store.NAME, text, max_age=browser_store.YEAR,
+                                secure=True, httponly=True, samesite="Lax")
+        elif not text and g.stored:
+            response.delete_cookie(browser_store.NAME, secure=True, httponly=True, samesite="Lax")
+    return response
 
 
 @app.teardown_request
@@ -81,7 +108,7 @@ def close_base(error):
 
 @app.context_processor
 def common_values():
-    return {"user": g.get("user"), "code": session.get("code"), "NUTRIENTS": NUTRIENTS, "VITAMINS": VITAMINS,
+    return {"online": ONLINE, "user": g.get("user"), "code": session.get("code"), "NUTRIENTS": NUTRIENTS, "VITAMINS": VITAMINS,
             "LIMITS": LIMITS, "anketa": anketa, "goals": count_goals(g.user["profile"]) if g.get("user") else {}}
 
 

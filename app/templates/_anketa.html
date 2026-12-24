@@ -18,7 +18,7 @@
   <label>Время на готовку, минут<input name="cook_time" inputmode="numeric" value="{{ form.cook_time or 30 }}"></label>
 </fieldset>
 <fieldset><legend>Здоровье <small>необязательно</small></legend>
-  <p>Эти ответы нужны только для предупреждений о блюдах. Они хранятся на этом компьютере и никуда не отправляются.</p>
+  <p>Эти ответы нужны только для предупреждений о блюдах. {% if online %}Они хранятся только в вашем браузере, общей базы на сервере нет.{% else %}Они хранятся на этом компьютере и никуда не отправляются.{% endif %}</p>
   <p class="label">Аллергии</p>{{ choices('allergies', anketa.ALLERGIES, form.allergies) }}
   <label>Другая аллергия<input name="other_allergy" maxlength="200" value="{{ form.other_allergy or '' }}"></label>
   <p class="label">Заболевания</p>{{ choices('diseases', anketa.DISEASES, form.diseases) }}

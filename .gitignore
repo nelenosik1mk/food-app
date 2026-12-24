@@ -35,3 +35,5 @@ docs/source/
 docs/research/
 docs/survey/
 docs/images/title.png
+online/site/
+data/models/mobilenet_light.npz

@@ -7,16 +7,23 @@
 from pathlib import Path
 
 import numpy as np
-import torch
 from PIL import Image, ImageOps
-from torchvision import models
+
+try:
+    import torch
+    from torchvision import models
+    WEIGHTS = models.MobileNet_V2_Weights.IMAGENET1K_V1
+except ImportError:  # на хостинге PyTorch нет, там та же сеть считается на numpy
+    torch = None
+    from core.light_network import LightNetwork
 
 MODELS_FOLDER = Path(__file__).parent.parent / "data" / "models"
-WEIGHTS = models.MobileNet_V2_Weights.IMAGENET1K_V1
 
 
 def load_network():
     """Загружает сеть. Файл весов хранится в проекте, интернет не нужен."""
+    if torch is None:
+        return LightNetwork(MODELS_FOLDER / "mobilenet_light.npz")
     # Веса скачиваются только в первый раз, дальше берутся из папки
     state = WEIGHTS.get_state_dict(model_dir=str(MODELS_FOLDER), progress=False)
     network = models.mobilenet_v2(weights=None)
@@ -34,10 +41,13 @@ def open_photo(path):
 
 def photos_to_vectors(network, photos):
     """Переводит список фото в таблицу признаков (одна строка — одно фото)."""
-    prepare = WEIGHTS.transforms()  # размер 224×224 и нормировка цветов
-    batch = torch.stack([prepare(photo) for photo in photos])
-    with torch.no_grad():  # не обучаем, поэтому градиенты не нужны
-        vectors = network(batch).numpy()
+    if torch is None:
+        vectors = np.stack([network(photo) for photo in photos])
+    else:
+        prepare = WEIGHTS.transforms()  # размер 224×224 и нормировка цветов
+        batch = torch.stack([prepare(photo) for photo in photos])
+        with torch.no_grad():  # не обучаем, поэтому градиенты не нужны
+            vectors = network(batch).numpy()
     # Делаем длину каждой строки равной 1: важен рисунок признаков, а не яркость
     lengths = np.linalg.norm(vectors, axis=1, keepdims=True)
     return vectors / lengths

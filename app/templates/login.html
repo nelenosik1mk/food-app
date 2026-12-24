@@ -7,4 +7,5 @@
   <label>Логин <input name="login" required autocomplete="username"></label>
   <label>Пароль <input type="password" name="password" required autocomplete="current-password"></label>
   <button>Войти</button></form>
+{% if online %}<p class="hint">Аккаунт, анкета и дневник живут только в этом браузере. На другом устройстве создайте аккаунт заново. Фото обрабатывает сервер и не сохраняет.</p>{% endif %}
 <a class="button second" href="{{ url_for('register') }}">Создать аккаунт</a>{% endblock %}
