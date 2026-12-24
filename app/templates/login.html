@@ -1,6 +1,6 @@
 {% extends 'base.html' %}{% block title %}Вход{% endblock %}
 {% block content %}
-<section class="intro"><h1>Сфотографируйте бешбармак — узнаете калории</h1>
+<section class="intro"><p class="slogan">Find your balance.</p><h1>Сфотографируйте бешбармак — узнаете калории</h1>
 <p>Приложение узнаёт 36 блюд казахской и соседних кухонь и 32 обычных и мировых: рис с курицей, котлеты, пиццу, суши и другие. И проверяет их по вашей анкете.</p></section>
 {% if error %}<div class="errors" role="alert">{{ error }}</div>{% endif %}
 <form method="post"><input type="hidden" name="code" value="{{ code }}">

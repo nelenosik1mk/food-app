@@ -64,3 +64,4 @@ input:not([type=checkbox],[type=radio],[type=file]):focus { border-color:var(--p
 .answer a:not(.button), .shots a, .message a { color:var(--primary-hover); } .warning a { color:inherit; }
 ::file-selector-button { padding:8px 14px; border:1.5px solid var(--primary); border-radius:10px; background:var(--field); color:var(--primary-hover); font:inherit; cursor:pointer; }
 #video { display:block; width:100%; margin-top:20px; border-radius:16px; background:var(--text); }
+.brand { letter-spacing:.12em; } .slogan { display:inline-block; margin:0 0 14px; padding:6px 14px; border-radius:20px; background:var(--accent); color:var(--text); font-weight:700; }

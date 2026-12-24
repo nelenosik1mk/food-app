@@ -1,8 +1,10 @@
-# 🍊 Умное питание
+# 🍊 VELORA
+
+*Find your balance.*
 
 **Сфотографируйте блюдо — узнайте калории, белки, жиры и углеводы.**
 
-### 👉 [Открыть сайт](https://umnoe-pitanie.vercel.app)
+### 👉 [Открыть сайт](https://velora-food.vercel.app)
 
 Школьный проект на Python. Сайт узнаёт по фото 68 блюд: 36 казахской и соседних кухонь и 32 обычных и мировых.
 Он проверяет еду по личной анкете и подбирает рецепты. На своём компьютере работает без интернета, и фото никуда не отправляются.
@@ -12,6 +14,8 @@
 | Фото | Результат | Дневник | Рецепты |
 |:---:|:---:|:---:|:---:|
 | <img src="docs/images/screen_home.png" width="200" alt="Выбор фото"> | <img src="docs/images/screen_choose.png" width="200" alt="Калории и КБЖУ под фото"> | <img src="docs/images/screen_diary.png" width="200" alt="Дневник за неделю"> | <img src="docs/images/screen_recipes.png" width="200" alt="Подбор рецептов"> |
+
+**Название:** Vitality (жизненная сила), Energy (энергия), Lifestyle (образ жизни), Optimization (улучшение), Rhythm (ритм), Awareness (осознанность).
 
 ## Что умеет
 

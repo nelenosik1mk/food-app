@@ -1,4 +1,4 @@
-"""Сайт «Умное питание». Запуск: .venv/bin/python -m app.main
+"""Сайт «VELORA». Запуск: .venv/bin/python -m app.main
 
 С ключом --phone сайт виден с телефона в той же сети Wi-Fi.
 """
