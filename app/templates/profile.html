@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block title %}Анкета{% endblock %}
+{% block content %}<h1>Анкета</h1><p>Вы вошли как {{ user.login }}.</p>
+<form method="post"><input type="hidden" name="code" value="{{ code }}">{% include '_anketa.html' %}<button>Сохранить анкету</button></form>
+<form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="code" value="{{ code }}"><button class="second">Выйти</button></form>
+<details class="delete"><summary>Удалить все мои данные</summary>
+<form method="post" action="{{ url_for('delete_me') }}"><input type="hidden" name="code" value="{{ code }}">
+<label class="consent"><input type="checkbox" name="sure" value="1" required> Удалить аккаунт, анкету и дневник. Вернуть их нельзя</label>
+<button class="danger">Удалить навсегда</button></form></details>{% endblock %}

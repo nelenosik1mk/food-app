@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% block title %}Какое это блюдо?{% endblock %}
+{% block content %}<h1>{% if sure %}Похоже на: {{ variants[0].name|lower }}{% else %}Не уверен, выберите блюдо{% endif %}</h1>
+{% if problem %}<p class="warning warning">{{ problem }}</p>{% endif %}
+<img class="photo" src="{{ preview }}" alt="Ваше фото">
+<section class="answer"><p class="kcal">{% if best.portion.kcal is none %}<b class="none">Нет данных</b>{% else %}<b>{{ best.portion.kcal|number }}</b> ккал{% endif %} <span>в порции {{ best.grams }} г</span></p>
+<p>{% if sure %}{{ best.name }}{% else %}Если это {{ best.name|lower }}{% endif %}{% if best.percent is not none %}: {{ best.percent }} % калорий на день{% endif %}</p>
+{% if best.percent is not none %}<span class="track"><i style="width: {{ [best.percent, 100]|min }}%"></i></span>
+<div class="macros">{% for key, name in [('protein', 'Белки'), ('fat', 'Жиры'), ('carbs', 'Углеводы')] %}<div class="macro {{ key }}"><i></i>{{ name }}<b>{{ best.portion[key]|number }} г</b></div>{% endfor %}</div>{% endif %}
+{% for w in best.warnings %}<p class="warning {{ w.level }}">{{ w.text }}.</p>{% endfor %}
+<a class="button" href="{{ url_for('dish', label=best.dish) }}">Изменить порцию или записать</a></section>
+<p>Модель может ошибаться. Если это другое блюдо, нажмите на него.</p>
+<ol class="variants">{% for v in variants %}<li><a href="{{ url_for('dish', label=v.dish) }}"><b>{{ v.name }}</b>
+  <span>{% if v.portion.kcal is not none %}{{ v.portion.kcal|number }} ккал · {% endif %}{{ v.share }} % голосов</span><i style="width: {{ v.share }}%"></i></a></li>{% endfor %}</ol>
+<p class="label"><b>Если это другая кухня:</b></p>
+<p>{% for v in other %}<a href="{{ url_for('dish', label=v.dish) }}">{{ v.name }}{% if v.portion.kcal is not none %} ({{ v.portion.kcal|number }} ккал){% endif %}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+<details><summary>Здесь другое блюдо</summary>
+{% for kitchen, dishes in groups.items() %}<p class="label"><b>{{ kitchen }}</b></p>
+<ul class="dishes">{% for label, dish in dishes.items() %}<li><a href="{{ url_for('dish', label=label) }}">{{ dish.name }}</a></li>{% endfor %}</ul>{% endfor %}
+<p class="hint">Нет в списке? Значит, модель его не знает: она обучена только на этих блюдах.</p></details>
+<a class="button second" href="{{ url_for('home') }}">Другое фото</a>{% endblock %}

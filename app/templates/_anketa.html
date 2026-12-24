@@ -1,0 +1,28 @@
+{% if errors %}<div class="errors" role="alert"><b>Проверьте ответы:</b><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+{% macro choices(name, options, chosen, type='checkbox') %}
+<div class="chips">{% for value, text in options.items() %}
+  <label class="chip"><input type="{{ type }}" name="{{ name }}" value="{{ value }}"
+    {% if (type == 'radio' and chosen == value) or (type == 'checkbox' and value in (chosen or [])) %}checked{% endif %}><span>{{ text }}</span></label>
+{% endfor %}</div>
+{% endmacro %}
+<fieldset><legend>Возраст</legend>{{ choices('age_group', anketa.AGE_GROUPS, form.age_group, 'radio') }}
+  <p class="label">Пол <small>необязательно, только для дневных норм</small></p>{{ choices('sex', dict({'': 'Не указывать'}, **anketa.SEXES), form.sex or '', 'radio') }}</fieldset>
+<fieldset><legend>Вкусы</legend>
+  <label>Любимые продукты<input name="liked" maxlength="200" value="{{ form.liked or '' }}" placeholder="курица, рис"></label>
+  <label>Нелюбимые продукты<input name="disliked" maxlength="200" value="{{ form.disliked or '' }}" placeholder="лук"></label>
+  <p class="label">Острота</p>{{ choices('spicy', anketa.SPICY, form.spicy or 'medium', 'radio') }}
+  <div class="chips">
+    <label class="chip"><input type="checkbox" name="halal" value="1" {% if form.halal %}checked{% endif %}><span>Халал</span></label>
+    <label class="chip"><input type="checkbox" name="vegetarian" value="1" {% if form.vegetarian %}checked{% endif %}><span>Вегетарианство</span></label>
+  </div>
+  <label>Время на готовку, минут<input name="cook_time" inputmode="numeric" value="{{ form.cook_time or 30 }}"></label>
+</fieldset>
+<fieldset><legend>Здоровье <small>необязательно</small></legend>
+  <p>Эти ответы нужны только для предупреждений о блюдах. Они хранятся на этом компьютере и никуда не отправляются.</p>
+  <p class="label">Аллергии</p>{{ choices('allergies', anketa.ALLERGIES, form.allergies) }}
+  <label>Другая аллергия<input name="other_allergy" maxlength="200" value="{{ form.other_allergy or '' }}"></label>
+  <p class="label">Заболевания</p>{{ choices('diseases', anketa.DISEASES, form.diseases) }}
+  <p class="hint">Не хотите указывать — просто ничего не отмечайте.</p>
+  <label class="consent"><input type="checkbox" name="health_consent" value="1" {% if form.health_consent %}checked{% endif %}>
+    Согласен(на) хранить мои ответы о здоровье</label>
+</fieldset>

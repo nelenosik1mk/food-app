@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% block title %}Дневник{% endblock %}
+{% from '_bars.html' import bars %}
+{% block content %}<h1>Дневник</h1>
+<p class="streak"><b>{{ streak }}</b> <span>{{ 'день' if streak % 10 == 1 and streak % 100 != 11 else 'дня' if streak % 10 in (2, 3, 4) and streak % 100 not in (12, 13, 14) else 'дней' }} подряд норма набрана{% if day == today %}<small>{{ 'Сегодня уже засчитано' if done else 'Сегодняшний день ещё идёт' }}</small>{% endif %}</span></p>
+{% if user.profile.diseases %}<p class="warning">При заболеваниях нормы могут быть другими. Свои узнайте у врача.</p>{% endif %}
+<div class="week" aria-label="Калории за 7 дней">{% for bar in chart %}<a href="?day={{ bar.date }}" {% if bar.date == day.isoformat() %}aria-current="date"{% endif %}>
+  <small>{{ bar.kcal if bar.count else '–' }}</small><span><i style="height: {{ bar.kcal / top * 100 }}%"></i></span>{{ bar.name }}</a>{% endfor %}</div>
+<p class="hint">Калории за 7 дней. Нажмите на день, чтобы увидеть записи.</p>
+<h2>{% if day == today %}Сегодня{% else %}{{ day.strftime('%d.%m.%Y') }}{% endif %}</h2>
+{% if meals %}<ul class="meals">{% for meal in meals %}<li><div><b>{{ meal.name }}</b><small>{{ meal.grams }} г · {{ meal.portion.kcal|number }}{% if meal.portion.kcal is not none %} ккал{% endif %}</small></div>
+<form method="post" action="{{ url_for('delete_meal', meal_id=meal.id) }}"><input type="hidden" name="code" value="{{ code }}"><button class="link" aria-label="Удалить {{ meal.name }}">Удалить</button></form></li>{% endfor %}</ul>
+{% else %}<p>Записей нет. Блюдо попадает сюда после кнопки «Записать в дневник».</p>{% endif %}
+{% if day == today %}<a class="button" href="{{ url_for('home') }}">Добавить блюдо</a>{% endif %}
+<section class="result"><p class="kcal"><b>{{ total.kcal|number }}</b> ккал <span>за день</span></p>
+{% if unknown %}<p class="hint">Блюд без данных: {{ unknown }}. В сумму они не вошли.</p>{% endif %}
+<h2>КБЖУ</h2>{{ bars(NUTRIENTS, total, goals, LIMITS) }}
+<h2>Витамины и минералы</h2>{{ bars(VITAMINS, total, goals) }}</section>
+<details><summary>Откуда нормы и как считается серия</summary>
+<p>Нормы средние для вашего возраста{% if user.profile.sex %} и пола{% endif %} при обычной активности. Калории: <a href="https://www.fda.gov/media/112972/download">FDA</a>. Витамины и минералы: <a href="https://www.ncbi.nlm.nih.gov/books/NBK56068/table/summarytables.t2/">DRI</a>. Сахар и соль: <a href="https://www.who.int/news-room/fact-sheets/detail/healthy-diet">ВОЗ</a>.</p>
+<p>День идёт в серию, если набрано хотя бы 80 % калорий, белков, жиров и углеводов и не меньше половины витаминов. Пропустить день не страшно. Есть через силу ради серии не нужно.</p>
+<p>Витамина D в еде мало, поэтому его шкала почти всегда неполная. Витамины посчитаны по сырым продуктам.</p></details>
+{% endblock %}

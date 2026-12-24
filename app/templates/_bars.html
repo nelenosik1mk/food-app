@@ -1,0 +1,6 @@
+{# Шкалы: сколько вещества есть и какая норма на день #}
+{% macro bars(names, values, goals, limits={}) %}
+<div class="bars">{% for key, (name, unit) in names.items() %}{% set value = values[key] %}{% set goal = goals.get(key) or limits.get(key) %}
+  <div class="bar n-{{ key }}{% if key in limits %} limit{% endif %}"><p><span>{{ name }}</span><b>{{ value|number }}{% if goal %} <small>{{ 'не больше' if key in limits else 'из' }} {{ goal|number }} {{ unit }}</small>{% elif value is not none %} {{ unit }}{% endif %}</b></p>
+  {% if goal and value is not none %}<span class="track"><i style="width: {{ [value / goal * 100, 100]|min|round(1) }}%"></i></span>{% endif %}</div>{% endfor %}</div>
+{% endmacro %}

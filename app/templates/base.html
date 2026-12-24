@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Умное питание{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=4) }}">
+</head>
+<body>
+<header>
+  <a class="brand" href="{{ url_for('home') }}">Умное питание</a>
+  <nav>
+    {% if user %}
+    <a href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Фото</a>
+    <a href="{{ url_for('recipes') }}" {% if request.endpoint in ('recipes', 'recipe') %}aria-current="page"{% endif %}>Рецепты</a>
+    <a href="{{ url_for('diary') }}" {% if request.endpoint == 'diary' %}aria-current="page"{% endif %}>Дневник</a>
+    <a href="{{ url_for('profile') }}" {% if request.endpoint == 'profile' %}aria-current="page"{% endif %}>Анкета</a>
+    {% endif %}
+    <a href="{{ url_for('how') }}" {% if request.endpoint == 'how' %}aria-current="page"{% endif %}>О модели</a>
+  </nav>
+</header>
+<main>
+  {% for message in get_flashed_messages() %}<p class="message" role="status">{{ message }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer>Не является медицинской рекомендацией. По фото нельзя увидеть все ингредиенты — при аллергии проверьте состав.</footer>
+</body>
+</html>

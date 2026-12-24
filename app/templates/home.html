@@ -1,0 +1,75 @@
+{% extends 'base.html' %}{% block title %}Фото блюда{% endblock %}
+{% block content %}<h1>Что на тарелке?</h1>
+<a class="today" href="{{ url_for('diary') }}"><span>Сегодня <b>{{ total.kcal|number }}</b> из {{ goals.kcal }} ккал</span><span>Серия: <b>{{ streak }}</b> дн.</span>
+  <span class="track"><i style="width: {{ [total.kcal / goals.kcal * 100, 100]|min|round(1) }}%"></i></span></a>
+<form method="post" action="{{ url_for('photo') }}" enctype="multipart/form-data" id="photo-form">
+  <input type="hidden" name="code" value="{{ code }}">
+  <p class="label"><b>Какая это еда?</b> С подсказкой ответ точнее</p>
+  <div class="chips">{% for key, name in kitchens.items() %}<label class="chip"><input type="radio" name="kitchen" value="{{ key }}"{% if key == "auto" %} checked{% endif %}><span>{{ name }}</span></label>{% endfor %}</div>
+  <label class="plate"><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" id="photo">
+    <span><b>Выбрать фото</b><small>JPG, PNG или WEBP</small></span></label>
+  <button type="button" class="second" id="camera-open" hidden>Снять на камеру</button>
+  <div id="camera" hidden><video id="video" autoplay playsinline muted></video>
+    <button type="button" id="camera-shot">Сделать снимок</button>
+    <button type="button" class="second" id="camera-close">Закрыть камеру</button></div>
+  <p class="message error" id="camera-error" role="alert" hidden></p>
+  <button id="send">Узнать блюдо</button></form>
+<h2>Или выберите из списка</h2>
+{% for kitchen, dishes in groups.items() %}<p class="label"><b>{{ kitchen }}</b></p>
+<ul class="dishes">{% for label, dish in dishes.items() %}<li><a href="{{ url_for('dish', label=label) }}">{{ dish.name }}</a></li>{% endfor %}</ul>{% endfor %}
+<script>
+// После выбора фото форма отправляется сама. Без JavaScript работает кнопка.
+const send = document.getElementById("send");
+send.hidden = true;
+const input = document.getElementById("photo"), plate = document.querySelector(".plate");
+function sendPhoto() {
+  if (input.files.length === 0) return;
+  document.querySelector(".plate b").textContent = "Смотрю на фото…";
+  document.getElementById("photo-form").submit();
+}
+input.addEventListener("change", sendPhoto);
+
+// Камера ноутбука. Браузер даёт её только на этом компьютере или по https
+const openButton = document.getElementById("camera-open"), box = document.getElementById("camera");
+const video = document.getElementById("video"), error = document.getElementById("camera-error");
+let stream = null;
+openButton.hidden = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+
+function closeCamera() {
+  if (stream) stream.getTracks().forEach((track) => track.stop());  // иначе камера так и будет гореть
+  stream = null;
+  box.hidden = true;
+  plate.hidden = openButton.hidden = false;
+}
+openButton.addEventListener("click", async () => {
+  error.hidden = openButton.disabled = true;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 } } });
+    video.srcObject = stream;
+    box.hidden = false;
+    plate.hidden = openButton.hidden = true;
+  } catch (problem) {
+    error.textContent = problem.name === "NotAllowedError"
+      ? "Нет доступа к камере. Разрешите её в браузере и в настройках Mac: «Конфиденциальность и безопасность» → «Камера»."
+      : "Камера не включилась. Проверьте, что она не занята другой программой, или выберите готовое фото.";
+    error.hidden = false;
+  }
+  openButton.disabled = false;
+});
+document.getElementById("camera-close").addEventListener("click", closeCamera);
+document.getElementById("camera-shot").addEventListener("click", () => {
+  if (!video.videoWidth) return;  // картинка с камеры ещё не пришла
+  const canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext("2d").drawImage(video, 0, 0);
+  canvas.toBlob((blob) => {
+    // Кладём снимок в то же поле, что и обычный файл: сервер разницы не видит
+    const files = new DataTransfer();
+    files.items.add(new File([blob], "camera.jpg", { type: "image/jpeg" }));
+    input.files = files.files;
+    closeCamera();
+    sendPhoto();
+  }, "image/jpeg", 0.92);
+});
+</script>{% endblock %}

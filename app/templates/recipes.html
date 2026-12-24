@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% block title %}Рецепты{% endblock %}
+{% block content %}<h1>{% if have %}Что приготовить{% else %}Что есть дома?{% endif %}</h1>
+{% if have %}
+{% if not found %}<p class="message">Подходящих рецептов нет. Попробуйте добавить продукты.</p>
+{% elif not enough %}<p class="message">Из этих продуктов ничего не получится. Вот где докупать меньше всего:</p>{% endif %}
+{% for item in found %}<article class="recipe"><h3><a href="{{ url_for('recipe', recipe_id=item.recipe.id, have=have) }}">{{ item.recipe.name }}</a></h3>
+<p>{{ item.recipe.minutes }} мин · {{ item.portion.kcal|number }} ккал в порции</p>
+<p>{% if item.missing %}Докупить: <b>{{ item.missing|join(', ') }}</b>{% else %}<b>Все продукты есть</b>{% endif %}</p>
+<p class="hint">Почему вам: {{ item.why|join('; ') }}.</p></article>{% endfor %}
+{% if excluded %}<p class="hint">Из {{ total }} рецептов убрали {{ excluded }}: они не подходят по вашей анкете.</p>{% endif %}
+{% endif %}
+<form method="post" action="{{ url_for('product_photos') }}" enctype="multipart/form-data" class="shots">
+<input type="hidden" name="code" value="{{ code }}">{% for name in have %}<input type="hidden" name="have" value="{{ name }}">{% endfor %}
+<label><b>Добавить по фото</b><input type="file" name="photos" multiple accept="image/jpeg,image/png,image/webp"></label>
+<p class="hint">Один продукт на фото, до 8 фото. Узнаёт: {{ can_see|join(', ') }}. Остальное отметьте в списке.</p>
+<button class="second">Узнать продукты</button></form>
+<details {% if not have %}open{% endif %}><summary>{% if have %}Изменить продукты ({{ have|length }}){% else %}Отметьте продукты{% endif %}</summary>
+<form method="get">{% for group, names in groups.items() %}<p class="label"><b>{{ group }}</b></p>
+<div class="chips">{% for name in names %}<label class="chip"><input type="checkbox" name="have" value="{{ name }}" {% if name in have %}checked{% endif %}><span>{{ name }}</span></label>{% endfor %}</div>{% endfor %}
+<div class="sticky"><button>Подобрать рецепты</button></div></form>
+<p class="hint">Соль и растительное масло отмечать не нужно: считаем, что они есть.</p></details>{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block title %}Регистрация{% endblock %}
+{% block content %}<h1>Регистрация</h1>
+<p>Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a></p>
+<form method="post"><input type="hidden" name="code" value="{{ code }}">
+<fieldset><legend>Аккаунт</legend>
+  <label>Логин <input name="login" required minlength="3" maxlength="30" autocomplete="username" value="{{ form.login or '' }}"></label>
+  <p class="hint">Настоящее имя не нужно.</p>
+  <label>Пароль, от 8 знаков <input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+</fieldset>
+{% include '_anketa.html' %}
+<button>Создать аккаунт</button></form>{% endblock %}

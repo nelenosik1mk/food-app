@@ -1,0 +1,6 @@
+disease,kind,target,limit,message,source,link
+diabetes,nutrient,sugar,16.7,"Много сахара: больше трети дневного ориентира ВОЗ (50 г)","ВОЗ, Healthy diet; NIDDK, Healthy Living with Diabetes",https://www.niddk.nih.gov/health-information/diabetes/overview/healthy-living-with-diabetes
+hypertension,nutrient,salt,1.7,"Много соли: больше трети дневного предела ВОЗ (5 г)","ВОЗ, Sodium reduction",https://www.who.int/news-room/fact-sheets/detail/sodium-reduction
+kidney,nutrient,salt,1.7,"Много соли: больше трети дневного предела ВОЗ (5 г). Свою норму соли и белка уточните у врача","NIDDK, Healthy Eating for Adults with CKD; ВОЗ, Sodium reduction",https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/healthy-eating-adults-chronic-kidney-disease
+celiac,allergen,gluten,,"Содержит глютен: при целиакии его исключают полностью","NIDDK, Eating, Diet, & Nutrition for Celiac Disease",https://www.niddk.nih.gov/health-information/digestive-diseases/celiac-disease/eating-diet-nutrition
+lactose,allergen,milk,,"Содержит молочные продукты: лактоза может вызвать симптомы","NIDDK, Eating, Diet, & Nutrition for Lactose Intolerance",https://www.niddk.nih.gov/health-information/digestive-diseases/lactose-intolerance/eating-diet-nutrition

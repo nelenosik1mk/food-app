@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% block title %}{{ dish.name }}{% endblock %}
+{% from '_bars.html' import bars %}
+{% block content %}<h1>{{ dish.name }}</h1>
+{% for w in warnings %}<p class="warning {{ w.level }}">{{ w.text }}.{% if w.link %} <a href="{{ w.link }}">Источник</a>{% endif %}</p>{% endfor %}
+{% if not warnings %}<p class="warning info">По вашей анкете замечаний нет. Рецепты бывают разные, поэтому при аллергии уточните состав.</p>{% endif %}
+<section class="result"><p class="kcal">{% if portion.kcal is none %}<b class="none">Нет данных</b>{% else %}<b>{{ portion.kcal|number }}</b> ккал{% endif %} <span>в {{ grams }} г</span></p>
+{% if kcal_range %}<p class="hint">Примерно от {{ kcal_range[0] }} до {{ kcal_range[1] }} ккал: вес и рецепт известны примерно.</p>{% endif %}
+<p class="hint">Шкалы показывают, какую часть дневной нормы даёт порция.</p>
+{{ bars(NUTRIENTS, portion, goals, LIMITS) }}
+<details><summary>Витамины и минералы</summary>{{ bars(VITAMINS, portion, goals) }}<p class="hint">Примерно, по сырым продуктам: при готовке часть витаминов теряется.</p></details></section>
+<h2>Размер порции</h2>
+<p>По одному фото вес точно узнать нельзя, поэтому выберите сами.</p>
+<div class="sizes">{% for name, g in sizes %}<a href="?grams={{ g }}" {% if g == grams %}aria-current="true"{% endif %}>{{ name }}<small>{{ g }} г</small></a>{% endfor %}</div>
+<form method="get" class="row"><label>Точный вес, г <input name="grams" inputmode="decimal" value="{{ grams }}"></label><button class="second">Пересчитать</button></form>
+<form method="post" action="{{ url_for('diary') }}"><input type="hidden" name="code" value="{{ code }}">
+  <input type="hidden" name="dish" value="{{ dish.dish }}"><input type="hidden" name="grams" value="{{ grams }}"><button>Записать в дневник</button></form>
+<details><summary>Откуда цифры</summary>
+{% if recipe.ingredients %}<p>Посчитали по типовому рецепту. На {{ recipe.ready }} г готового блюда:</p>
+<ul>{% for name, g in recipe.ingredients.items() %}<li>{{ name }} — {{ g|number }} г</li>{% endfor %}</ul>
+<p>Состав продуктов: <a href="https://fdc.nal.usda.gov/">USDA FoodData Central</a>.</p>{% endif %}
+{% if recipe.note %}<p>Примечание: {{ recipe.note }}.</p>{% endif %}</details>{% endblock %}

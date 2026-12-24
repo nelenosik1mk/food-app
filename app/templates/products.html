@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block title %}Проверьте продукты{% endblock %}
+{% block content %}<h1>Проверьте продукты</h1>
+<p>Модель может ошибаться. Оставьте отмеченным только то, что на фото.</p>
+<form method="get" action="{{ url_for('recipes') }}">{% for name in have %}<input type="hidden" name="have" value="{{ name }}">{% endfor %}
+{% for item in seen %}<fieldset class="shot"><legend>Фото {{ loop.index }}</legend><img src="{{ item.preview }}" alt="Фото {{ loop.index }}">
+<div class="chips">{% for name in item.names %}<label class="chip"><input type="checkbox" name="have" value="{{ name }}" {% if loop.first %}checked{% endif %}><span>{{ name }}</span></label>{% endfor %}</div></fieldset>{% endfor %}
+<p class="hint">Нужного нет? Снимите отметку и добавьте продукт из списка на следующей странице.</p>
+<button>Подобрать рецепты</button></form>{% endblock %}

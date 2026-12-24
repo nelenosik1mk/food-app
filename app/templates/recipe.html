@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% block title %}{{ recipe.name }}{% endblock %}
+{% from '_bars.html' import bars %}
+{% block content %}<h1>{{ recipe.name }}</h1>
+{% if danger %}<div class="errors" role="alert"><b>Этот рецепт вам не подходит</b><ul>{% for reason in danger %}<li>{{ reason }}</li>{% endfor %}</ul></div>
+{% elif have %}<p class="message">Почему вам: {{ rating.why|join('; ') }}.</p>{% endif %}
+{% if user.profile.halal and not danger %}<p class="hint">Свинины и алкоголя в рецепте нет. Мясо выбирайте с отметкой «халал».</p>{% endif %}
+<p>{{ recipe.minutes }} минут · порций: {{ recipe.servings }}</p>
+<h2>Продукты</h2><dl>{% for name, grams in recipe.ingredients.items() %}<div><dt>{{ name }}{% if have and name not in have and name not in BASIC %} <small>докупить</small>{% endif %}</dt><dd>{{ grams }} г</dd></div>{% endfor %}</dl>
+<h2>Как готовить</h2><ol class="cooking">{% for step in recipe.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+<h2>В одной порции</h2>
+<section class="result"><p class="kcal"><b>{{ portion.kcal|number }}</b> ккал</p>
+<p class="hint">Шкалы показывают, какую часть дневной нормы даёт порция.</p>
+{{ bars(NUTRIENTS, portion, goals, LIMITS) }}
+<details><summary>Витамины и минералы</summary>{{ bars(VITAMINS, portion, goals) }}<p class="hint">Примерно, по сырым продуктам: при готовке часть витаминов теряется.</p></details>
+<p class="hint">Расчёт примерный, по сырым продуктам и таблицам USDA. У покупных продуктов читайте состав: там могут быть следы аллергенов.</p></section>
+{% if not danger %}<form method="post" action="{{ url_for('diary') }}"><input type="hidden" name="code" value="{{ code }}">
+  <input type="hidden" name="dish" value="recipe:{{ recipe.id }}"><input type="hidden" name="grams" value="{{ weight }}"><button>Записать порцию в дневник</button></form>{% endif %}
+<a class="button second" href="{{ url_for('recipes', have=have) }}">К рецептам</a>{% endblock %}

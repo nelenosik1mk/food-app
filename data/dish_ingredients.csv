@@ -1,0 +1,11 @@
+name,fdc_id,usda_description,kcal,protein,fat,carbs,fiber,sugar,salt,allergen
+крылья куриные с кожей,172390,"Chicken, broilers or fryers, wing, meat and skin, raw",191,17.5,12.8,0,0,0,0.213,
+бекон,168277,"Pork, cured, bacon, unprepared",393,13.7,37.1,0,0,0.35,1.908,
+хлеб белый,174924,"Bread, white, commercially prepared (includes soft bread crumbs)",266,8.85,3.33,49.4,2.7,5.67,1.245,gluten
+сосиска говяжья,173862,"Frankfurter, beef, unheated",315,11.7,28.1,2.97,0,1.17,2.197,
+сливки,170859,"Cream, fluid, heavy whipping",340,2.84,36.1,2.84,0,2.92,0.069,milk
+сыр сливочный,173418,"Cheese, cream",350,6.15,34.4,5.52,0,3.76,0.798,milk
+пармезан,171247,"Cheese, parmesan, grated",420,28.4,27.8,13.9,0,0.07,4.572,milk
+фета,173420,"Cheese, feta",265,14.2,21.5,3.88,0,0,2.896,milk
+моцарелла,170845,"Cheese, mozzarella, whole milk",299,22.2,22.1,2.4,0,0,1.234,milk
+маслины,169094,"Olives, ripe, canned (small-extra large)",116,0.84,10.9,6.04,1.6,0,1.867,

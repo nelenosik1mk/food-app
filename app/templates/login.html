@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block title %}Вход{% endblock %}
+{% block content %}
+<section class="intro"><h1>Сфотографируйте бешбармак — узнаете калории</h1>
+<p>Приложение узнаёт 36 блюд казахской и соседних кухонь и 32 обычных и мировых: рис с курицей, котлеты, пиццу, суши и другие. И проверяет их по вашей анкете.</p></section>
+{% if error %}<div class="errors" role="alert">{{ error }}</div>{% endif %}
+<form method="post"><input type="hidden" name="code" value="{{ code }}">
+  <label>Логин <input name="login" required autocomplete="username"></label>
+  <label>Пароль <input type="password" name="password" required autocomplete="current-password"></label>
+  <button>Войти</button></form>
+<a class="button second" href="{{ url_for('register') }}">Создать аккаунт</a>{% endblock %}
